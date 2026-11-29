@@ -9,10 +9,10 @@ class OWindow {
 
         OWindow(const OWindow&) = delete;              // a window can't be copied
         OWindow& operator=(const OWindow&) = delete;
-    
+
         bool isRunning() const;
         void update();
-        void clear();
+        static void clear();
     private:
         GLFWwindow* m_window = nullptr;
 };

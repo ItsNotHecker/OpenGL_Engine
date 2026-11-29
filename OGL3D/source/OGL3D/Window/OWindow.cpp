@@ -4,19 +4,10 @@
 #include <iostream>
 #include <stdexcept>
 
-namespace {
-    void onGlfwError(int code, const char* description) {
-        std::cerr << "[GLFW " << code << "] " << description << '\n';
-    }
-    void onFramebufferResize(GLFWwindow*, int width, int height) {
-        glViewport(0, 0, width, height);
-    }
-}
-
 OWindow::OWindow(int width, int height, const char* title) {
-    glfwInit();
+    bool InitCheck = glfwInit();
 
-    if (!glfwInit())
+    if (!InitCheck)
         throw std::runtime_error("Failed to initialize GLFW");
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -25,11 +16,17 @@ OWindow::OWindow(int width, int height, const char* title) {
 
     m_window = glfwCreateWindow(width, height, title, nullptr, nullptr); //Create Window
     glfwMakeContextCurrent(m_window);
-    gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)); //Load GLAD
+    gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
 
     if (!m_window) {
         glfwTerminate();
         throw std::runtime_error("Failed to create Window");
+    }
+
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        glfwDestroyWindow(m_window);
+        glfwTerminate();
+        throw std::runtime_error("Failed to initialize GLAD");
     }
 }
 
@@ -41,7 +38,7 @@ OWindow::~OWindow()
 }
 
 bool OWindow::isRunning() const {
-    return m_window && !glfwWindowShouldClose(m_window);
+    return !glfwWindowShouldClose(m_window);
 }
 
 void OWindow::update() {
